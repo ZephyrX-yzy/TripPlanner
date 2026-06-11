@@ -125,12 +125,25 @@ export default function App() {
         body: JSON.stringify(params),
       });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "获取攻略失败，请检查网络或稍后重试");
+      const contentType = response.headers.get("content-type") || "";
+      let data: any = null;
+
+      if (contentType.includes("application/json")) {
+        data = await response.json();
+      } else {
+        const textResponse = await response.text();
+        const snippet = textResponse.substring(0, 120);
+        if (snippet.includes("<html") || snippet.includes("<!DOCTYPE") || snippet.includes("<div") || snippet.includes("The page c")) {
+          throw new Error("部署或路由配置异常: 服务器返回了网页 html 代码而非接口数据。可能的原因：1) 尚未在 Vercel 关联部署 Serverless 接口路由，2) 接口文件已被 Vercel 的 SPA 静态重定向覆盖。请确保 Vercel Dashboard 的 Environment Variables 中正确添加了 `GEMINI_API_KEY`，并保持 /api/ 文件夹下的接口配置完整。");
+        } else {
+          throw new Error(`服务器返回了不明确的响应格式。详情: ${snippet || "空内容"}`);
+        }
       }
 
-      const data: ItineraryResponse = await response.json();
+      if (!response.ok) {
+        throw new Error(data?.error || "获取攻略失败，请检查网络或稍后重试");
+      }
+
       setItinerary(data);
       setSelectedDay(1);
       setActiveTab('schedule');
@@ -175,12 +188,25 @@ export default function App() {
         }),
       });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "微调请求失败");
+      const contentType = response.headers.get("content-type") || "";
+      let data: any = null;
+
+      if (contentType.includes("application/json")) {
+        data = await response.json();
+      } else {
+        const textResponse = await response.text();
+        const snippet = textResponse.substring(0, 120);
+        if (snippet.includes("<html") || snippet.includes("<!DOCTYPE") || snippet.includes("<div") || snippet.includes("The page c")) {
+          throw new Error("部署配置异常: 调整日程时服务器返回了 HTML 网页而非 JSON 数据。请确保您在 Vercel 部署中配置了 `GEMINI_API_KEY` 环境变量并启用 Serverless 功能支持。");
+        } else {
+          throw new Error(`服务器返回了不明确的响应格式: ${snippet}`);
+        }
       }
 
-      const data: ItineraryResponse = await response.json();
+      if (!response.ok) {
+        throw new Error(data?.error || "微调请求失败");
+      }
+
       setItinerary(data);
       setRefinePrompt("");
       // Flash success message
