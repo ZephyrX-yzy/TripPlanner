@@ -1,0 +1,6 @@
+{
+  "name": "智能AI旅行规划与本地向导",
+  "description": "专业级AI旅行定制攻略，支持生成、调整、预算算账和当地向导避坑避雷指南。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
